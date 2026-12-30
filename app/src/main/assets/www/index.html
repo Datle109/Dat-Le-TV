@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060b18" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Đạt Lê TV</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --overscan: 3%;
+      --scale-text: 1;
+      --bg-primary: #060b18;
+      --accent-r: 45;
+      --accent-g: 120;
+      --accent-b: 255;
+      --accent-hex: #3b82f6;
+      --glass-bg: rgba(15, 23, 42, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --gold: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-primary);
+      color: var(--text-main);
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      font-size: calc(16px * var(--scale-text));
+    }
+
+    body.large-text {
+      --scale-text: 1.14;
+    }
+
+    /* PS5 4-Layer Atmospheric Canvas */
+    #ps5-bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.18) 0%, transparent 62%),
+        radial-gradient(ellipse at 50% 100%, rgba(3, 7, 18, 0.88) 0%, transparent 55%),
+        radial-gradient(circle at 50% 50%, transparent 55%, rgba(2, 6, 16, 0.72) 100%);
+      transition: background 0.9s ease;
+    }
+
+    /* Main TV Safe-Zone Shell */
+    .tv-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: var(--overscan);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: padding 0.25s ease, opacity 0.4s ease;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 6px 10px;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 10px 22px 10px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #3b82f6 0%, #6366f1 55%, #ec4899 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: #fff;
+      box-shadow: 0 0 22px rgba(99, 102, 241, 0.55);
+      flex-shrink: 0;
+    }
+
+    .brand-text-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+      background: linear-gradient(90deg, #ffffff, #dbeafe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: #93c5fd;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .top-btn .ico {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .top-btn.active-toggle {
+      border-color: rgba(96, 165, 250, 0.7);
+      background: rgba(37, 99, 235, 0.35);
+    }
+
+    .top-btn:hover,
+    .top-btn.focused {
+      transform: scale(1.08);
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Center Stage: Clock + Lunar Calendar + Hero Info */
+    .center-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 24px;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .clock-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 38px;
+      border-radius: 32px;
+      background: rgba(8, 15, 32, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .greeting-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #bfdbfe;
+      letter-spacing: 0.4px;
+    }
+
+    .clock-time {
+      font-size: clamp(3.4rem, 7.2vw, 5.6rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 6px 30px rgba(0, 0, 0, 0.45);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    .solar-date {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .lunar-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .lunar-pill.special-day {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.38), rgba(234, 88, 12, 0.35));
+      border-color: #fbbf24;
+      color: #fef3c7;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.4);
+    }
+
+    /* Active App Hero Strip */
+    .hero-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 4px;
+      padding: 12px 28px;
+      border-radius: 24px;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      max-width: 900px;
+      transition: border-color 0.35s ease;
+    }
+
+    .hero-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .hero-desc {
+      font-size: 1.08rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .hero-ok-badge {
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.98rem;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+      cursor: pointer;
+    }
+
+    /* Bottom PS5 Dock (7 Large Cards) */
+    .dock-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 4px;
+    }
+
+    .dock-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 16px;
+      padding: 14px 8px 10px;
+      align-items: stretch;
+    }
+
+    .app-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px 10px 18px;
+      border-radius: 26px;
+      background: rgba(15, 23, 42, 0.62);
+      border: 2.5px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      cursor: pointer;
+      outline: none;
+      transition:
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        background 0.25s ease;
+    }
+
+    .app-icon-box {
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+      transition: transform 0.25s ease;
+    }
+
+    .app-icon-box svg {
+      width: 44px;
+      height: 44px;
+      fill: #ffffff;
+    }
+
+    .app-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #f8fafc;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .app-sub {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    .card-ok-pill {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.8);
+      opacity: 0;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .app-card:hover,
+    .app-card.focused {
+      transform: translateY(-12px) scale(1.07);
+      border-color: #ffffff;
+      background: rgba(30, 41, 59, 0.88);
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.55),
+        0 0 32px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55);
+      z-index: 5;
+    }
+
+    .app-card.focused .app-icon-box,
+    .app-card:hover .app-icon-box {
+      transform: scale(1.08);
+    }
+
+    .app-card.focused .app-sub,
+    .app-card:hover .app-sub {
+      color: #e2e8f0;
+    }
+
+    .app-card.focused .card-ok-pill {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Bottom Remote Guide Bar */
+    .remote-guide {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 22px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(8, 15, 32, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      align-self: center;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .guide-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .key-cap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      z-index: 90;
+      padding: 14px 28px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid rgba(96, 165, 250, 0.7);
+      color: #ffffff;
+      font-size: 1.08rem;
+      font-weight: 700;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Overlays / Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(3, 7, 18, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 3%;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: min(1040px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(9, 14, 28, 0.98));
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 30px;
+      padding: 28px 32px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-red-back {
+      padding: 12px 24px;
+      border-radius: 16px;
+      border: 2px solid rgba(248, 113, 113, 0.7);
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .btn-red-back:hover,
+    .btn-red-back.focused,
+    .focusable-item:hover,
+    .focusable-item.focused {
+      transform: scale(1.04);
+      border-color: #ffffff !important;
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Settings Grid */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .setting-card {
+      background: rgba(30, 41, 59, 0.55);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .setting-label {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .setting-hint {
+      font-size: 0.86rem;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+
+    .setting-value-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.28);
+      border: 1.5px solid rgba(96, 165, 250, 0.65);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .overscan-row {
+      grid-column: span 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .overscan-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-btn {
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: rgba(51, 65, 85, 0.8);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Package Customization Section */
+    .pkg-section-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #93c5fd;
+      margin-top: 4px;
+    }
+
+    .pkg-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pkg-row {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pkg-row label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .pkg-row input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      background: rgba(2, 6, 23, 0.85);
+      color: #f8fafc;
+      font-family: monospace;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .pkg-row input:focus {
+      border-color: #60a5fa;
+    }
+
+    /* Prominent Exit App Zone in Settings */
+    .danger-zone {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 20px 24px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.45), rgba(69, 10, 10, 0.65));
+      border: 2px solid rgba(248, 113, 113, 0.45);
+      margin-top: 4px;
+    }
+
+    .btn-exit-app {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 32px;
+      border-radius: 18px;
+      border: 2.5px solid #fca5a5;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.18rem;
+      font-weight: 900;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 10px 28px rgba(220, 38, 38, 0.45);
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .btn-reset {
+      padding: 14px 22px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(51, 65, 85, 0.7);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Exit Confirmation Dialog */
+    .confirm-box {
+      width: min(580px, 100%);
+      background: linear-gradient(160deg, #0f172a, #090d1a);
+      border: 2.5px solid rgba(248, 113, 113, 0.65);
+      border-radius: 28px;
+      padding: 32px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+    }
+
+    .confirm-title {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .confirm-desc {
+      font-size: 1.1rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .confirm-actions {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 6px;
+    }
+
+    .btn-cancel-confirm {
+      padding: 16px 32px;
+      border-radius: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(51, 65, 85, 0.85);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.12rem;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Karaoke Studio Modal */
+    .karaoke-search-bar {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .karaoke-input {
+      flex: 1;
+      padding: 16px 22px;
+      border-radius: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(2, 6, 23, 0.78);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.2rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .karaoke-input:focus {
+      border-color: #ec4899;
+      box-shadow: 0 0 20px rgba(236, 72, 153, 0.35);
+    }
+
+    .btn-voice-search {
+      padding: 0 26px;
+      border-radius: 18px;
+      border: 2px solid rgba(244, 114, 182, 0.7);
+      background: linear-gradient(135deg, #db2777, #9333ea);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.12rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      outline: none;
+    }
+
+    .btn-voice-search.listening {
+      animation: pulseMic 1s infinite alternate;
+    }
+
+    @keyframes pulseMic {
+      from { box-shadow: 0 0 12px rgba(236, 72, 153, 0.6); }
+      to { box-shadow: 0 0 36px rgba(244, 114, 182, 1); }
+    }
+
+    .btn-search-go {
+      padding: 0 28px;
+      border-radius: 18px;
+      border: 2px solid rgba(96, 165, 250, 0.75);
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.12rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      outline: none;
+    }
+
+    .karaoke-cats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .karaoke-tile {
+      padding: 20px 18px;
+      border-radius: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      background: rgba(30, 41, 59, 0.68);
+      color: #ffffff;
+      text-align: left;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .karaoke-tile-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .karaoke-tile-sub {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    /* Ambient Screensaver Mode */
+    .ambient-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(3, 7, 18, 0.55);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      cursor: pointer;
+    }
+
+    .ambient-overlay.open {
+      display: flex;
+    }
+
+    .ambient-time {
+      font-size: clamp(5rem, 13vw, 9.5rem);
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #ffffff;
+      text-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .ambient-date {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .ambient-hint {
+      margin-top: 24px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    /* Browser Exited Screen */
+    .exited-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #020617;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 20px;
+      padding: 32px;
+    }
+
+    .exited-screen.open {
+      display: flex;
+    }
+
+    @media (max-width: 1180px) {
+      .dock-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .app-icon-box {
+        width: 64px;
+        height: 64px;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .dock-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .settings-grid, .pkg-list, .karaoke-cats {
+        grid-template-columns: 1fr;
+      }
+      .overscan-row {
+        grid-column: span 1;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- PS5 4-Layer Canvas -->
+  <canvas id="ps5-bg-canvas"></canvas>
+  <div class="bg-vignette"></div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Main Interface -->
+  <div class="tv-shell" id="tv-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-badge">
+        <div class="brand-logo">ĐL</div>
+        <div class="brand-text-wrap">
+          <div class="brand-title">ĐẠT LÊ TV</div>
+          <div class="brand-sub" id="mode-indicator">SAMSUNG DEX • GIAO DIỆN PS5</div>
+        </div>
+      </div>
+
+      <div class="top-actions" id="top-actions">
+        <button class="top-btn" id="btn-voice" data-top-idx="0" onclick="toggleVoice()">
+          <span class="ico">🔊</span><span id="txt-voice">Giọng đọc: Tắt</span>
+        </button>
+        <button class="top-btn" id="btn-textsize" data-top-idx="1" onclick="toggleLargeText()">
+          <span class="ico">Aa</span><span id="txt-textsize">Chữ: Tiêu chuẩn</span>
+        </button>
+        <button class="top-btn" id="btn-ambient" data-top-idx="2" onclick="openAmbient()">
+          <span class="ico">🌙</span><span>Màn hình chờ</span>
+        </button>
+        <button class="top-btn" id="btn-fullscreen" data-top-idx="3" onclick="toggleFullscreen()">
+          <span class="ico">⛶</span><span>Toàn màn hình</span>
+        </button>
+        <button class="top-btn" id="btn-settings" data-top-idx="4" onclick="openSettings()">
+          <span class="ico">⚙️</span><span>Cài đặt</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Stage: Clock + Vietnamese Lunar Calendar -->
+    <main class="center-stage">
+      <div class="clock-card">
+        <div class="greeting-text" id="greeting-text">Xin chào gia đình!</div>
+        <div class="clock-time" id="clock-time">00:00</div>
+        <div class="date-row">
+          <div class="solar-date" id="solar-date">Đang tải ngày dương...</div>
+          <div class="lunar-pill" id="lunar-pill">🌙 Đang tính lịch âm...</div>
+        </div>
+      </div>
+
+      <div class="hero-banner" id="hero-banner">
+        <div>
+          <div class="hero-title" id="hero-title">YouTube (SmartTube)</div>
+          <div class="hero-desc" id="hero-desc">Xem video không quảng cáo, chữ lớn dễ chọn cho cả nhà</div>
+        </div>
+        <div class="hero-ok-badge" onclick="launchCurrentApp()">Bấm OK để mở</div>
+      </div>
+    </main>
+
+    <!-- Bottom PS5 7-App Dock -->
+    <section class="dock-section">
+      <div class="dock-grid" id="dock-grid"></div>
+
+      <div class="remote-guide">
+        <span class="guide-item"><span class="key-cap">◀ ▶</span> Chọn ứng dụng</span>
+        <span class="guide-item"><span class="key-cap">▲</span> Thanh công cụ &amp; Cài đặt</span>
+        <span class="guide-item"><span class="key-cap">OK</span> Mở ngay</span>
+        <span class="guide-item"><span class="key-cap">QUAY LẠI</span> Đóng bảng / Thoát</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- Settings Modal (Includes Exit App Button) -->
+  <div class="modal-backdrop" id="modal-settings">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ Cài đặt Đạt Lê TV</div>
+        <button class="btn-red-back focusable-item" data-modal-focus="settings" onclick="closeSettings()">⬅ Quay lại Đạt Lê TV</button>
+      </div>
+
+      <div class="settings-grid">
+        <button class="setting-card focusable-item" data-modal-focus="settings" onclick="cycleLaunchMode()">
+          <div style="text-align:left">
+            <div class="setting-label">Chế độ mở ứng dụng</div>
+            <div class="setting-hint">Tự nhận diện máy S22 Ultra hoặc xem thử trên PC</div>
+          </div>
+          <div class="setting-value-pill" id="val-launch-mode">Tự động</div>
+        </button>
+
+        <button class="setting-card focusable-item" data-modal-focus="settings" onclick="cycleBgIntensity()">
+          <div style="text-align:left">
+            <div class="setting-label">Hiệu ứng nền PS5</div>
+            <div class="setting-hint">Độ sinh động dải ánh sáng và hạt chiều sâu</div>
+          </div>
+          <div class="setting-value-pill" id="val-bg-intensity">Tiêu chuẩn</div>
+        </button>
+
+        <button class="setting-card focusable-item" data-modal-focus="settings" onclick="toggleVoice()">
+          <div style="text-align:left">
+            <div class="setting-label">Giọng đọc tiếng Việt</div>
+            <div class="setting-hint">Đọc to tên mục khi người lớn di chuyển remote</div>
+          </div>
+          <div class="setting-value-pill" id="val-voice">Đang tắt</div>
+        </button>
+
+        <button class="setting-card focusable-item" data-modal-focus="settings" onclick="toggleSfx()">
+          <div style="text-align:left">
+            <div class="setting-label">Âm thanh phím bấm PS5</div>
+            <div class="setting-hint">Tiếng tách êm tai khi di chuyển qua lại</div>
+          </div>
+          <div class="setting-value-pill" id="val-sfx">Đang bật</div>
+        </button>
+
+        <div class="setting-card overscan-row">
+          <div style="text-align:left">
+            <div class="setting-label">Chống cắt viền TV (Overscan): <span id="val-overscan">3%</span></div>
+            <div class="setting-hint">Tăng nếu góc màn hình TV nhà bạn bị lẹm chữ</div>
+          </div>
+          <div class="overscan-controls">
+            <button class="mini-btn focusable-item" data-modal-focus="settings" onclick="adjustOverscan(-1)">− Thu sát viền</button>
+            <button class="mini-btn focusable-item" data-modal-focus="settings" onclick="adjustOverscan(1)">+ Lùi vào trong</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pkg-section-title">📱 Mã gói ứng dụng Android trên S22 Ultra (có thể sửa nếu bạn dùng bản khác)</div>
+      <div class="pkg-list" id="pkg-list"></div>
+
+      <!-- EXIT APP ZONE -->
+      <div class="danger-zone">
+        <div>
+          <div class="setting-label" style="color:#fecaca; font-size:1.2rem;">🚪 Thoát khỏi Đạt Lê TV</div>
+          <div class="setting-hint" style="color:#fca5a5;">Đóng giao diện Đạt Lê TV để quay về màn hình Samsung DeX hoặc điện thoại</div>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn-reset focusable-item" data-modal-focus="settings" onclick="resetDefaults()">↺ Khôi phục mặc định</button>
+          <button class="btn-exit-app focusable-item" id="btn-exit-app" data-modal-focus="settings" onclick="openExitConfirm()">⏻ Thoát Đạt Lê TV</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exit Confirmation Modal -->
+  <div class="modal-backdrop" id="modal-exit-confirm" style="z-index:60;">
+    <div class="confirm-box">
+      <div class="confirm-title">⏻ Xác nhận thoát Đạt Lê TV?</div>
+      <div class="confirm-desc">
+        Ứng dụng sẽ đóng lại và đưa bạn về màn hình Samsung DeX.<br/>
+        Cắm lại cáp HDMI bất cứ lúc nào để mở lại nhé!
+      </div>
+      <div class="confirm-actions">
+        <button class="btn-cancel-confirm focusable-item" data-modal-focus="exit" onclick="closeExitConfirm()">Không, ở lại</button>
+        <button class="btn-exit-app focusable-item" data-modal-focus="exit" onclick="executeExitApp()">Đồng ý Thoát</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Karaoke Family Modal -->
+  <div class="modal-backdrop" id="modal-karaoke">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title">🎤 Karaoke Gia Đình — Đạt Lê TV</div>
+        <button class="btn-red-back focusable-item" data-modal-focus="karaoke" onclick="closeKaraoke()">⬅ Quay lại Đạt Lê TV</button>
+      </div>
+
+      <div class="karaoke-search-bar">
+        <input id="karaoke-input" class="karaoke-input focusable-item" data-modal-focus="karaoke" type="text" placeholder="Nhập tên bài hát (VD: Đắp mộ cuộc tình, Duyên phận)..." />
+        <button id="btn-voice-search" class="btn-voice-search focusable-item" data-modal-focus="karaoke" onclick="startKaraokeVoice()">🎙️ Nói tên bài</button>
+        <button class="btn-search-go focusable-item" data-modal-focus="karaoke" onclick="searchKaraokeQuery()">🔍 Tìm hát ngay</button>
+      </div>
+
+      <div style="font-size:1.05rem; font-weight:700; color:#f9a8d4;">Chọn nhanh thể loại hát ngay không cần gõ:</div>
+      <div class="karaoke-cats">
+        <button class="karaoke-tile focusable-item" data-modal-focus="karaoke" onclick="openKaraokeTopic('karaoke bolero tone nam nữ dễ hát')">
+          <div class="karaoke-tile-title">🎸 Bolero Trữ Tình</div>
+          <div class="karaoke-tile-sub">Nhạc vàng, Liên khúc Bolero beat chuẩn</div>
+        </button>
+        <button class="karaoke-tile focusable-item" data-modal-focus="karaoke" onclick="openKaraokeTopic('karaoke nhạc sống miền tây cha cha cha')">
+          <div class="karaoke-tile-title">💃 Nhạc Sống Miền Tây</div>
+          <div class="karaoke-tile-sub">Rumbo, Cha Cha Cha sôi động tiệc gia đình</div>
+        </button>
+        <button class="karaoke-tile focusable-item" data-modal-focus="karaoke" onclick="openKaraokeTopic('karaoke tân cổ giao duyên vọng cổ')">
+          <div class="karaoke-tile-title">🏮 Tân Cổ Giao Duyên</div>
+          <div class="karaoke-tile-sub">Cải lương, vọng cổ 6 câu mượt mà</div>
+        </button>
+        <button class="karaoke-tile focusable-item" data-modal-focus="karaoke" onclick="openKaraokeTopic('karaoke song ca nam nữ hay nhất')">
+          <div class="karaoke-tile-title">👩‍❤️‍👨 Song Ca Nam Nữ</div>
+          <div class="karaoke-tile-sub">Các bản song ca quen thuộc dễ chia lời</div>
+        </button>
+        <button class="karaoke-tile focusable-item" data-modal-focus="karaoke" onclick="openKaraokeTopic('karaoke nhạc quê hương miền nam')">
+          <div class="karaoke-tile-title">🌾 Nhạc Quê Hương</div>
+          <div class="karaoke-tile-sub">Dân ca Nam Bộ, Lý cây bông, Về miền Tây</div>
+        </button>
+        <button class="karaoke-tile focusable-item" data-modal-focus="karaoke" onclick="openKaraokeTopic('karaoke nhạc trẻ hot nhất hiện nay')">
+          <div class="karaoke-tile-title">🎵 Nhạc Trẻ Chọn Lọc</div>
+          <div class="karaoke-tile-sub">Top bài hát trẻ thịnh hành, beat chuẩn</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient Mode Overlay -->
+  <div class="ambient-overlay" id="ambient-overlay" onclick="closeAmbient()">
+    <div class="ambient-time" id="ambient-time">00:00</div>
+    <div class="ambient-date" id="ambient-date">...</div>
+    <div class="lunar-pill" id="ambient-lunar" style="font-size:1.35rem; padding:10px 26px;">...</div>
+    <div class="ambient-hint">Bấm nút bất kỳ trên Remote để quay lại Đạt Lê TV</div>
+  </div>
+
+  <!-- Clean Exited Screen (for Browser/PWA fallback) -->
+  <div class="exited-screen" id="exited-screen">
+    <div class="brand-logo" style="width:76px; height:76px; font-size:2rem; border-radius:22px;">ĐL</div>
+    <h1 style="font-size:2rem; font-weight:900;">Đã thoát Đạt Lê TV</h1>
+    <p style="font-size:1.15rem; color:#94a3b8; max-width:560px; line-height:1.6;">
+      Bạn có thể bấm nút <b>Home</b> trên remote để về màn hình Samsung DeX, hoặc đóng thẻ trình duyệt này.
+    </p>
+    <button class="hero-ok-badge" style="font-size:1.15rem; padding:16px 34px; border:none;" onclick="reopenFromExited()">
+      ↻ Mở lại Đạt Lê TV
+    </button>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. DEFAULT 7 APPS (VERIFIED ANDROID PACKAGE IDS)
+    // =========================================================
+    const DEFAULT_APPS = [
+      {
+        id: 'youtube',
+        name: 'YouTube',
+        sub: 'SmartTube Không QC',
+        desc: 'Xem video YouTube sắc nét 4K, chặn sạch quảng cáo, chữ lớn dễ bấm',
+        packages: 'org.smarttube.stable,com.teamsmart.videomanager.tv,org.smarttube.beta,com.liskovsoft.smarttubetv.beta,com.google.android.youtube',
+        webUrl: 'https://www.youtube.com',
+        color: [239, 68, 68],
+        grad: 'linear-gradient(135deg, #ef4444, #b91c1c)',
+        iconSvg: '<svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>'
+      },
+      {
+        id: 'tv360',
+        name: 'Truyền Hình',
+        sub: 'TV360 Trực Tiếp',
+        desc: 'Xem VTV1, THVL1, HTV7, thời sự và 150+ kênh truyền hình ổn định',
+        packages: 'com.viettel.tv360,com.viettel.tv360.tv',
+        webUrl: 'https://tv360.vn/tv',
+        color: [37, 99, 235],
+        grad: 'linear-gradient(135deg, #2563eb, #0284c7)',
+        iconSvg: '<svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5v2h8v-2h5a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 14H3V5h18v12zM8 10h8v2H8zm0-3h5v2H8z"/></svg>'
+      },
+      {
+        id: 'tiktok',
+        name: 'TikTok',
+        sub: 'TikTok TV Màn Lớn',
+        desc: 'Lướt video ngắn giải trí, hài hước và tin tức cực đã bằng nút lên xuống',
+        packages: 'com.tiktok.tv,com.ss.android.ugc.trill',
+        webUrl: 'https://www.tiktok.com',
+        color: [20, 184, 166],
+        grad: 'linear-gradient(135deg, #06b6d4, #ec4899)',
+        iconSvg: '<svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298 0 .593.047.87.14V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1z"/></svg>'
+      },
+      {
+        id: 'sports',
+        name: 'Thể Thao',
+        sub: 'FPT Play Bóng Đá',
+        desc: 'Trực tiếp bóng đá Ngoại Hạng Anh, V.League, thể thao chất lượng cao',
+        packages: 'com.fplay.activity,net.fptplay.ottbox',
+        webUrl: 'https://fptplay.vn/the-thao',
+        color: [249, 115, 22],
+        grad: 'linear-gradient(135deg, #f97316, #ea580c)',
+        iconSvg: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 2a8 8 0 0 1 4.9 1.7l-1.9 2.1-3-.9-3 .9-1.9-2.1A8 8 0 0 1 12 4zm-6.8 3.6 1.8 2-.9 3.1-2.8.5A8 8 0 0 1 5.2 7.6zM7.6 18.8l.9-2.7 3.5 1.1 3.5-1.1.9 2.7a8 8 0 0 1-8.8 0zm13.1-5.6-2.8-.5-.9-3.1 1.8-2a8 8 0 0 1 1.9 5.6z"/></svg>'
+      },
+      {
+        id: 'movies',
+        name: 'Phim Truyện',
+        sub: 'VieON Lồng Tiếng',
+        desc: 'Phim Việt Nam, phim bộ lồng tiếng, cải lương và chương trình giải trí',
+        packages: 'vieon.phim.tv,com.vieon.tv',
+        webUrl: 'https://vieon.vn',
+        color: [139, 92, 246],
+        grad: 'linear-gradient(135deg, #8b5cf6, #6d28d9)',
+        iconSvg: '<svg viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4h-4zM10 15.5v-5l4.5 2.5-4.5 2.5z"/></svg>'
+      },
+      {
+        id: 'karaoke',
+        name: 'Karaoke',
+        sub: 'Hát Gia Đình',
+        desc: 'Chọn bài nhanh bằng giọng nói hoặc thể loại Bolero, Nhạc Sống, Tân Cổ',
+        packages: 'BUILT_IN_KARAOKE',
+        webUrl: 'https://www.youtube.com/results?search_query=karaoke+bolero',
+        color: [236, 72, 153],
+        grad: 'linear-gradient(135deg, #ec4899, #be185d)',
+        iconSvg: '<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>'
+      },
+      {
+        id: 'coccoc',
+        name: 'Cốc Cốc',
+        sub: 'Trình Duyệt Web',
+        desc: 'Đọc báo, tra cứu thông tin và lướt web màn hình lớn chặn quảng cáo',
+        packages: 'com.coccoc.trinhduyet,com.coccoc.trinhduyet_beta,com.android.chrome',
+        webUrl: 'https://coccoc.com',
+        color: [34, 197, 94],
+        grad: 'linear-gradient(135deg, #22c55e, #15803d)',
+        iconSvg: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm6.93 6h-3.09a15.3 15.3 0 0 0-1.45-3.63A8.03 8.03 0 0 1 18.93 8zM12 4.04A13.3 13.3 0 0 1 13.91 8h-3.82A13.3 13.3 0 0 1 12 4.04zM4.26 14a7.9 7.9 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4zm.81 2h3.09a15.3 15.3 0 0 0 1.45 3.63A8.03 8.03 0 0 1 5.07 16zm3.09-8H5.07a8.03 8.03 0 0 1 4.54-3.63A15.3 15.3 0 0 0 8.16 8zM12 19.96A13.3 13.3 0 0 1 10.09 16h3.82A13.3 13.3 0 0 1 12 19.96zM14.34 14H9.66a14.4 14.4 0 0 1 0-4h4.68a14.4 14.4 0 0 1 0 4zm.05 5.63A15.3 15.3 0 0 0 15.84 16h3.09a8.03 8.03 0 0 1-4.54 3.63zM16.36 14a16.5 16.5 0 0 0 0-4h3.38a7.9 7.9 0 0 1 0 4z"/></svg>'
+      }
+    ];
+
+    // =========================================================
+    // 2. STATE & PERSISTENCE
+    // =========================================================
+    const STORAGE_KEY = 'datletv_s22u_v1_state';
+    const isNativeAPK = () => typeof window.DatLeTVBridge !== 'undefined';
+    const isAndroidUA = () => /Android/i.test(navigator.userAgent);
+
+    let state = {
+      launchMode: 'auto', // auto | android | demo
+      bgIntensity: 1,     // 0=Êm dịu, 1=Tiêu chuẩn, 2=Sống động
+      voiceEnabled: false,
+      sfxEnabled: true,
+      largeText: false,
+      overscan: 3,
+      customPackages: {}
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      state = Object.assign(state, saved);
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getApps() {
+      return DEFAULT_APPS.map(app => ({
+        ...app,
+        packages: state.customPackages[app.id] || app.packages
+      }));
+    }
+
+    // Navigation state
+    let focusArea = 'dock'; // 'dock' | 'top' | 'modal'
+    let dockIndex = 0;
+    let topIndex = 0;
+    let activeModal = null; // null | 'settings' | 'exit' | 'karaoke'
+    let modalFocusIdx = 0;
+    let idleTimer = null;
+
+    // =========================================================
+    // 3. VIETNAMESE LUNAR CALENDAR (HỒ NGỌC ĐỨC, UTC+7)
+    // =========================================================
+    const CAN = ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'];
+    const CHI = ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'];
+
+    function jdFromDate(dd, mm, yy) {
+      const a = Math.floor((14 - mm) / 12);
+      const y = yy + 4800 - a;
+      const m = mm + 12 * a - 3;
+      return dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+    }
+
+    function newMoon(k) {
+      const T = k / 1236.85;
+      const T2 = T * T;
+      const T3 = T2 * T;
+      const dr = Math.PI / 180;
+      let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+      Jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+      const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+      const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+      const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+      let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+      C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr);
+      C1 = C1 - 0.0004 * Math.sin(dr * 3 * Mpr);
+      C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr));
+      C1 = C1 - 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
+      C1 = C1 - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+      C1 = C1 + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+      const deltat = (T < -11)
+        ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3
+        : -0.000278 + 0.000265 * T + 0.000262 * T2;
+      return Jd1 + C1 - deltat;
+    }
+
+    function sunLongitude(jdn) {
+      const T = (jdn - 2451545.0) / 36525;
+      const T2 = T * T;
+      const dr = Math.PI / 180;
+      const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+      const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+      let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+      DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+      let L = (L0 + DL) * dr;
+      L -= Math.PI * 2 * Math.floor(L / (Math.PI * 2));
+      return L;
+    }
+
+    function getSunLongitude(dayNumber, tz) {
+      return Math.floor(sunLongitude(dayNumber - 0.5 - tz / 24) / Math.PI * 6);
+    }
+
+    function getNewMoonDay(k, tz) {
+      return Math.floor(newMoon(k) + 0.5 + tz / 24);
+    }
+
+    function getLunarMonth11(yy, tz) {
+      const off = jdFromDate(31, 12, yy) - 2415021;
+      const k = Math.floor(off / 29.530588853);
+      let nm = getNewMoonDay(k, tz);
+      if (getSunLongitude(nm, tz) >= 9) nm = getNewMoonDay(k - 1, tz);
+      return nm;
+    }
+
+    function getLeapMonthOffset(a11, tz) {
+      const k = Math.floor((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+      let last = 0, i = 1;
+      let arc = getSunLongitude(getNewMoonDay(k + i, tz), tz);
+      do {
+        last = arc;
+        i++;
+        arc = getSunLongitude(getNewMoonDay(k + i, tz), tz);
+      } while (arc !== last && i < 14);
+      return i - 1;
+    }
+
+    function solarToLunar(dd, mm, yy, tz = 7) {
+      const dayNumber = jdFromDate(dd, mm, yy);
+      const k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853);
+      let monthStart = getNewMoonDay(k + 1, tz);
+      if (monthStart > dayNumber) monthStart = getNewMoonDay(k, tz);
+      let a11 = getLunarMonth11(yy, tz);
+      let b11 = a11;
+      let lunarYear;
+      if (a11 >= monthStart) {
+        lunarYear = yy;
+        a11 = getLunarMonth11(yy - 1, tz);
+      } else {
+        lunarYear = yy + 1;
+        b11 = getLunarMonth11(yy + 1, tz);
+      }
+      const lunarDay = dayNumber - monthStart + 1;
+      const diff = Math.floor((monthStart - a11) / 29);
+      let lunarLeap = 0;
+      let lunarMonth = diff + 11;
+      if (b11 - a11 > 365) {
+        const leapMonthDiff = getLeapMonthOffset(a11, tz);
+        if (diff >= leapMonthDiff) {
+          lunarMonth = diff + 10;
+          if (diff === leapMonthDiff) lunarLeap = 1;
+        }
+      }
+      if (lunarMonth > 12) lunarMonth -= 12;
+      if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+      return { day: lunarDay, month: lunarMonth, year: lunarYear, leap: lunarLeap };
+    }
+
+    function updateClockAndLunar() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mi = String(now.getMinutes()).padStart(2, '0');
+      const timeStr = `${hh}:${mi}`;
+
+      const h = now.getHours();
+      let greet = 'Chào buổi tối ấm áp!';
+      if (h >= 5 && h < 11) greet = 'Chào buổi sáng tốt lành!';
+      else if (h >= 11 && h < 14) greet = 'Chào buổi trưa thư giãn!';
+      else if (h >= 14 && h < 18) greet = 'Chào buổi chiều vui vẻ!';
+
+      const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+      const d = now.getDate();
+      const m = now.getMonth() + 1;
+      const y = now.getFullYear();
+      const solarStr = `${days[now.getDay()]}, ngày ${d} tháng ${m}, ${y}`;
+
+      const lunar = solarToLunar(d, m, y, 7);
+      const canChi = `${CAN[lunar.year % 10]} ${CHI[lunar.year % 12]}`;
+      const monthName = lunar.month === 1 ? 'Giêng' : (lunar.month === 12 ? 'Chạp' : lunar.month);
+      const leapStr = lunar.leap ? ' (Nhuận)' : '';
+      let dayLabel = `Ngày ${lunar.day}`;
+      let isSpecial = false;
+      if (lunar.day === 1) { dayLabel = '✨ Mùng 1'; isSpecial = true; }
+      else if (lunar.day === 15) { dayLabel = '🌕 Ngày Rằm (15)'; isSpecial = true; }
+      else if (lunar.day <= 10) { dayLabel = `Mùng ${lunar.day}`; }
+
+      const lunarText = `🌙 Âm lịch: ${dayLabel} tháng ${monthName}${leapStr} • Năm ${canChi}`;
+
+      document.getElementById('greeting-text').textContent = greet;
+      document.getElementById('clock-time').textContent = timeStr;
+      document.getElementById('solar-date').textContent = solarStr;
+
+      const lunarPill = document.getElementById('lunar-pill');
+      lunarPill.textContent = lunarText;
+      lunarPill.classList.toggle('special-day', isSpecial);
+
+      document.getElementById('ambient-time').textContent = timeStr;
+      document.getElementById('ambient-date').textContent = solarStr;
+      document.getElementById('ambient-lunar').textContent = lunarText;
+    }
+
+    // =========================================================
+    // 4. PS5 4-LAYER ANIMATED BACKGROUND
+    // =========================================================
+    const canvas = document.getElementById('ps5-bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let cw = window.innerWidth, ch = window.innerHeight;
+    let targetRGB = [45, 120, 255];
+    let currentRGB = [45, 120, 255];
+    let parallaxX = 0, parallaxY = 0, targetPX = 0, targetPY = 0;
+
+    const particles = Array.from({ length: 65 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: (i % 3 === 0 ? 2.8 : i % 3 === 1 ? 1.7 : 1.0) + Math.random() * 1.4,
+      layer: (i % 3) + 1,
+      vx: (Math.random() - 0.5) * 0.00018,
+      vy: -0.00008 - Math.random() * 0.00022,
+      alpha: 0.16 + Math.random() * 0.42,
+      gold: i % 4 === 0
+    }));
+
+    function resizeCanvas() {
+      cw = canvas.width = window.innerWidth;
+      ch = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    window.addEventListener('mousemove', (e) => {
+      targetPX = (e.clientX / cw - 0.5) * 32;
+      targetPY = (e.clientY / ch - 0.5) * 20;
+      resetIdleTimer();
+    });
+
+    function animatePS5(ts) {
+      const speedMult = state.bgIntensity === 0 ? 0.35 : state.bgIntensity === 2 ? 1.55 : 1.0;
+      const t = ts * 0.00032 * speedMult;
+
+      for (let i = 0; i < 3; i++) {
+        currentRGB[i] += (targetRGB[i] - currentRGB[i]) * 0.035;
+      }
+      parallaxX += (targetPX - parallaxX) * 0.05;
+      parallaxY += (targetPY - parallaxY) * 0.05;
+
+      const r = Math.round(currentRGB[0]);
+      const g = Math.round(currentRGB[1]);
+      const b = Math.round(currentRGB[2]);
+
+      // Layer 1: Deep PS5 Midnight Gradient
+      const grad = ctx.createLinearGradient(0, 0, cw, ch);
+      grad.addColorStop(0, '#040814');
+      grad.addColorStop(0.5, `rgb(${Math.round(r * 0.13 + 7)}, ${Math.round(g * 0.13 + 12)}, ${Math.round(b * 0.18 + 26)})`);
+      grad.addColorStop(1, '#02050d');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Layer 2: Soft Atmospheric Glow Orbs
+      const orb1 = ctx.createRadialGradient(
+        cw * 0.28 + Math.sin(t) * 60 + parallaxX,
+        ch * 0.26 + Math.cos(t * 0.8) * 40 + parallaxY,
+        10,
+        cw * 0.28, ch * 0.26, cw * 0.5
+      );
+      orb1.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.24)`);
+      orb1.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = orb1;
+      ctx.fillRect(0, 0, cw, ch);
+
+      const orb2 = ctx.createRadialGradient(
+        cw * 0.78 + Math.cos(t * 0.7) * 70 - parallaxX,
+        ch * 0.62 + Math.sin(t * 0.9) * 45 - parallaxY,
+        10,
+        cw * 0.78, ch * 0.62, cw * 0.48
+      );
+      orb2.addColorStop(0, `rgba(251, 191, 36, 0.10)`);
+      orb2.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = orb2;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Layer 3: Flowing PS5 Silk Light Ribbons
+      const ribbonCount = state.bgIntensity === 0 ? 2 : 3;
+      for (let k = 0; k < ribbonCount; k++) {
+        ctx.beginPath();
+        const baseY = ch * (0.34 + k * 0.15) + parallaxY * (0.3 + k * 0.2);
+        ctx.moveTo(-40, baseY);
+        for (let x = -40; x <= cw + 40; x += 48) {
+          const wave = Math.sin(x * 0.0024 + t * (1.2 + k * 0.35) + k * 2.1) * (36 + k * 14)
+                     + Math.cos(x * 0.0011 - t * 0.75 + k) * 24;
+          ctx.lineTo(x, baseY + wave);
+        }
+        ctx.strokeStyle = k === 1
+          ? `rgba(253, 224, 71, ${0.11 + state.bgIntensity * 0.03})`
+          : `rgba(${Math.min(255, r + 60)}, ${Math.min(255, g + 60)}, ${Math.min(255, b + 60)}, ${0.14 + state.bgIntensity * 0.03})`;
+        ctx.lineWidth = 2.2 + k * 0.8;
+        ctx.stroke();
+      }
+
+      // Layer 4: 3-Depth Parallax Bokeh Dust Particles
+      const count = state.bgIntensity === 0 ? 28 : state.bgIntensity === 2 ? 65 : 46;
+      for (let i = 0; i < count; i++) {
+        const p = particles[i];
+        p.x += p.vx * speedMult;
+        p.y += p.vy * speedMult;
+        if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
+        if (p.x < -0.05) p.x = 1.05;
+        if (p.x > 1.05) p.x = -0.05;
+
+        const px = p.x * cw + parallaxX * (p.layer * 0.45);
+        const py = p.y * ch + parallaxY * (p.layer * 0.45);
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.gold
+          ? `rgba(253, 224, 71, ${p.alpha})`
+          : `rgba(219, 234, 254, ${p.alpha * 0.75})`;
+        ctx.fill();
+      }
+
+      requestAnimationFrame(animatePS5);
+    }
+
+    // =========================================================
+    // 5. SOFT PS5 AUDIO SFX + VIETNAMESE VOICE READER
+    // =========================================================
+    let audioCtx = null;
+    function playSfx(type = 'move') {
+      if (!state.sfxEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'move') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.055);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.065);
+        } else if (type === 'ok') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(860, now + 0.11);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (type === 'back') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.09);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        }
+      } catch (e) {}
+    }
+
+    function speakVi(text) {
+      if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = 'vi-VN';
+        utt.rate = 0.96;
+        window.speechSynthesis.speak(utt);
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // =========================================================
+    // 6. RENDER DOCK & FOCUS MANAGEMENT
+    // =========================================================
+    function renderDock() {
+      const apps = getApps();
+      const grid = document.getElementById('dock-grid');
+      grid.innerHTML = apps.map((app, idx) => `
+        <button class="app-card" data-dock-idx="${idx}"
+          onmouseenter="setDockFocus(${idx}, false)"
+          onclick="setDockFocus(${idx}, false); launchCurrentApp();">
+          <span class="card-ok-pill">Bấm OK</span>
+          <div class="app-icon-box" style="background:${app.grad}">${app.iconSvg}</div>
+          <div class="app-name">${app.name}</div>
+          <div class="app-sub">${app.sub}</div>
+        </button>
+      `).join('');
+      applyVisualFocus();
+    }
+
+    function setDockFocus(idx, announce = true) {
+      const apps = getApps();
+      focusArea = 'dock';
+      dockIndex = (idx + apps.length) % apps.length;
+      applyVisualFocus(announce);
+    }
+
+    function setTopFocus(idx, announce = true) {
+      const topBtns = document.querySelectorAll('#top-actions .top-btn');
+      focusArea = 'top';
+      topIndex = (idx + topBtns.length) % topBtns.length;
+      applyVisualFocus(announce);
+    }
+
+    function applyVisualFocus(announce = false) {
+      document.querySelectorAll('.app-card, .top-btn').forEach(el => el.classList.remove('focused'));
+      const apps = getApps();
+      const currentApp = apps[dockIndex];
+
+      // Update PS5 accent colors smoothly
+      targetRGB = currentApp.color;
+      document.documentElement.style.setProperty('--accent-r', currentApp.color[0]);
+      document.documentElement.style.setProperty('--accent-g', currentApp.color[1]);
+      document.documentElement.style.setProperty('--accent-b', currentApp.color[2]);
+
+      document.getElementById('hero-title').textContent = `${currentApp.name} — ${currentApp.sub}`;
+      document.getElementById('hero-desc').textContent = currentApp.desc;
+
+      // Subtle parallax shift on remote navigation
+      targetPX = (dockIndex - 3) * 10;
+
+      if (focusArea === 'dock') {
+        const card = document.querySelector(`.app-card[data-dock-idx="${dockIndex}"]`);
+        if (card) card.classList.add('focused');
+        if (announce) speakVi(currentApp.name);
+      } else if (focusArea === 'top') {
+        const btn = document.querySelector(`.top-btn[data-top-idx="${topIndex}"]`);
+        if (btn) {
+          btn.classList.add('focused');
+          if (announce) speakVi(btn.textContent.trim());
+        }
+      }
+    }
+
+    // =========================================================
+    // 7. LAUNCHING APPS (NATIVE APK BRIDGE / ANDROID INTENT / DEMO)
+    // =========================================================
+    function launchCurrentApp() {
+      const app = getApps()[dockIndex];
+      playSfx('ok');
+
+      if (app.id === 'karaoke') {
+        openKaraoke();
+        return;
+      }
+
+      const useRealAndroid =
+        state.launchMode === 'android' ||
+        (state.launchMode === 'auto' && (isNativeAPK() || isAndroidUA()));
+
+      if (!useRealAndroid) {
+        showToast(`▶ Đang mở thử: ${app.name} (${app.sub})`);
+        speakVi(`Đang mở ${app.name}`);
+        return;
+      }
+
+      // 1. Best path: Native Android APK WebView Bridge (Zero browser popups!)
+      if (isNativeAPK()) {
+        try {
+          const ok = window.DatLeTVBridge.launchApp(app.packages, app.webUrl);
+          if (ok) {
+            showToast(`▶ Đang mở ${app.name}...`);
+          } else {
+            showToast(`Chưa cài ${app.name}, đang mở trang tải...`);
+          }
+          return;
+        } catch (e) {}
+      }
+
+      // 2. Fallback path: Android Browser / PWA Intent URL
+      const primaryPkg = app.packages.split(',')[0].trim();
+      const intentUrl = `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${primaryPkg};S.browser_fallback_url=${encodeURIComponent(app.webUrl)};end`;
+      showToast(`▶ Đang gọi ứng dụng ${app.name}...`);
+      window.location.href = intentUrl;
+    }
+
+    // =========================================================
+    // 8. KARAOKE STUDIO
+    // =========================================================
+    function openKaraoke() {
+      activeModal = 'karaoke';
+      document.getElementById('modal-karaoke').classList.add('open');
+      setModalFocus(0);
+      speakVi('Karaoke gia đình. Hãy chọn thể loại hoặc bấm nói tên bài hát.');
+    }
+
+    function closeKaraoke() {
+      playSfx('back');
+      activeModal = null;
+      document.getElementById('modal-karaoke').classList.remove('open');
+      applyVisualFocus(false);
+    }
+
+    function openKaraokeTopic(query) {
+      playSfx('ok');
+      const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+      if (isNativeAPK()) {
+        try {
+          window.DatLeTVBridge.openKaraokeQuery(query);
+          showToast(`🎤 Đang mở Karaoke: ${query}`);
+          return;
+        } catch (e) {}
+      }
+      window.open(ytUrl, '_blank');
+      showToast(`🎤 Đang tìm Karaoke: ${query}`);
+    }
+
+    function searchKaraokeQuery() {
+      const val = document.getElementById('karaoke-input').value.trim();
+      if (!val) {
+        showToast('Vui lòng nhập hoặc nói tên bài hát trước nhé!');
+        return;
+      }
+      const q = /karaoke/i.test(val) ? val : `karaoke ${val}`;
+      openKaraokeTopic(q);
+    }
+
+    function startKaraokeVoice() {
+      playSfx('ok');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Trình duyệt chưa hỗ trợ mic trực tiếp, hãy bấm nút Mic trên Remote!');
+        document.getElementById('karaoke-input').focus();
+        return;
+      }
+      const btn = document.getElementById('btn-voice-search');
+      const rec = new SpeechRec();
+      rec.lang = 'vi-VN';
+      rec.interimResults = false;
+      btn.classList.add('listening');
+      btn.textContent = '🎙️ Đang nghe...';
+      rec.onresult = (e) => {
+        const text = e.results[0][0].transcript;
+        document.getElementById('karaoke-input').value = text;
+        btn.classList.remove('listening');
+        btn.textContent = '🎙️ Nói tên bài';
+        openKaraokeTopic(/karaoke/i.test(text) ? text : `karaoke ${text}`);
+      };
+      rec.onerror = () => {
+        btn.classList.remove('listening');
+        btn.textContent = '🎙️ Nói tên bài';
+        showToast('Chưa nghe rõ giọng nói, bạn thử nói lại nhé!');
+      };
+      rec.onend = () => {
+        btn.classList.remove('listening');
+        btn.textContent = '🎙️ Nói tên bài';
+      };
+      rec.start();
+    }
+
+    // =========================================================
+    // 9. SETTINGS & EXIT APP FLOW
+    // =========================================================
+    function openSettings() {
+      playSfx('ok');
+      activeModal = 'settings';
+      renderSettingsValues();
+      renderPackageInputs();
+      document.getElementById('modal-settings').classList.add('open');
+      setModalFocus(0);
+    }
+
+    function closeSettings() {
+      playSfx('back');
+      activeModal = null;
+      document.getElementById('modal-settings').classList.remove('open');
+      applyVisualFocus(false);
+    }
+
+    function openExitConfirm() {
+      playSfx('ok');
+      activeModal = 'exit';
+      document.getElementById('modal-exit-confirm').classList.add('open');
+      setModalFocus(1); // Focus "Đồng ý Thoát" or cancel? Focus cancel (0) for safety, user presses right->OK
+      setModalFocus(0);
+      speakVi('Bạn có muốn thoát Đạt Lê TV không?');
+    }
+
+    function closeExitConfirm() {
+      playSfx('back');
+      document.getElementById('modal-exit-confirm').classList.remove('open');
+      activeModal = 'settings';
+      setModalFocus(0);
+    }
+
+    function executeExitApp() {
+      playSfx('back');
+      // 1. Native Android APK wrapper -> True clean app exit!
+      if (isNativeAPK()) {
+        try {
+          window.DatLeTVBridge.exitApp();
+          return;
+        } catch (e) {}
+      }
+
+      // 2. Browser / PWA mode -> Exit fullscreen, try window.close(), show clean Exited screen
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      document.getElementById('modal-exit-confirm').classList.remove('open');
+      document.getElementById('modal-settings').classList.remove('open');
+      activeModal = null;
+      try { window.close(); } catch (e) {}
+      document.getElementById('exited-screen').classList.add('open');
+    }
+
+    function reopenFromExited() {
+      playSfx('ok');
+      document.getElementById('exited-screen').classList.remove('open');
+      applyVisualFocus(false);
+    }
+
+    function renderSettingsValues() {
+      const modeMap = { auto: 'Tự động', android: 'Chạy thật S22 Ultra', demo: 'Xem thử (PC)' };
+      const bgMap = ['Êm dịu', 'Tiêu chuẩn', 'Sống động'];
+
+      document.getElementById('val-launch-mode').textContent = modeMap[state.launchMode];
+      document.getElementById('val-bg-intensity').textContent = bgMap[state.bgIntensity];
+      document.getElementById('val-voice').textContent = state.voiceEnabled ? 'Đang bật' : 'Đang tắt';
+      document.getElementById('val-sfx').textContent = state.sfxEnabled ? 'Đang bật' : 'Đang tắt';
+      document.getElementById('val-overscan').textContent = `${state.overscan}%`;
+
+      document.getElementById('txt-voice').textContent = state.voiceEnabled ? 'Giọng đọc: Bật' : 'Giọng đọc: Tắt';
+      document.getElementById('btn-voice').classList.toggle('active-toggle', state.voiceEnabled);
+
+      document.getElementById('txt-textsize').textContent = state.largeText ? 'Chữ: Siêu to' : 'Chữ: Tiêu chuẩn';
+      document.getElementById('btn-textsize').classList.toggle('active-toggle', state.largeText);
+      document.body.classList.toggle('large-text', state.largeText);
+
+      document.documentElement.style.setProperty('--overscan', `${state.overscan}%`);
+
+      const modeTag = isNativeAPK()
+        ? 'ỨNG DỤNG CHÍNH CHỦ • S22 ULTRA DEX'
+        : isAndroidUA()
+          ? 'CHẾ ĐỘ ANDROID WEB • S22 ULTRA DEX'
+          : 'SAMSUNG DEX • GIAO DIỆN PS5';
+      document.getElementById('mode-indicator').textContent = modeTag;
+    }
+
+    function renderPackageInputs() {
+      const apps = getApps().filter(a => a.id !== 'karaoke');
+      const wrap = document.getElementById('pkg-list');
+      wrap.innerHTML = apps.map(app => `
+        <div class="pkg-row">
+          <label>${app.name} (${app.sub})</label>
+          <input type="text" value="${app.packages}" onchange="updateCustomPkg('${app.id}', this.value)" />
+        </div>
+      `).join('');
+    }
+
+    function updateCustomPkg(id, val) {
+      state.customPackages[id] = val.trim();
+      saveState();
+      showToast('Đã lưu mã gói ứng dụng!');
+    }
+
+    function cycleLaunchMode() {
+      playSfx('move');
+      const order = ['auto', 'android', 'demo'];
+      state.launchMode = order[(order.indexOf(state.launchMode) + 1) % order.length];
+      saveState();
+      renderSettingsValues();
+    }
+
+    function cycleBgIntensity() {
+      playSfx('move');
+      state.bgIntensity = (state.bgIntensity + 1) % 3;
+      saveState();
+      renderSettingsValues();
+    }
+
+    function toggleVoice() {
+      playSfx('move');
+      state.voiceEnabled = !state.voiceEnabled;
+      saveState();
+      renderSettingsValues();
+      if (state.voiceEnabled) speakVi('Đã bật giọng đọc tiếng Việt');
+      showToast(state.voiceEnabled ? '🔊 Đã bật giọng đọc tiếng Việt' : '🔇 Đã tắt giọng đọc');
+    }
+
+    function toggleSfx() {
+      state.sfxEnabled = !state.sfxEnabled;
+      saveState();
+      renderSettingsValues();
+      if (state.sfxEnabled) playSfx('ok');
+    }
+
+    function toggleLargeText() {
+      playSfx('move');
+      state.largeText = !state.largeText;
+      saveState();
+      renderSettingsValues();
+      showToast(state.largeText ? 'Aa Đã bật Chữ Siêu To' : 'Aa Đã về Chữ Tiêu Chuẩn');
+    }
+
+    function adjustOverscan(delta) {
+      playSfx('move');
+      state.overscan = Math.max(0, Math.min(8, state.overscan + delta));
+      saveState();
+      renderSettingsValues();
+    }
+
+    function resetDefaults() {
+      playSfx('ok');
+      state = {
+        launchMode: 'auto',
+        bgIntensity: 1,
+        voiceEnabled: false,
+        sfxEnabled: true,
+        largeText: false,
+        overscan: 3,
+        customPackages: {}
+      };
+      saveState();
+      renderSettingsValues();
+      renderPackageInputs();
+      showToast('↺ Đã khôi phục toàn bộ cài đặt mặc định');
+    }
+
+    function toggleFullscreen() {
+      playSfx('ok');
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    // =========================================================
+    // 10. AMBIENT SCREENSAVER
+    // =========================================================
+    function openAmbient() {
+      playSfx('move');
+      document.getElementById('ambient-overlay').classList.add('open');
+    }
+
+    function closeAmbient() {
+      document.getElementById('ambient-overlay').classList.remove('open');
+      resetIdleTimer();
+    }
+
+    function resetIdleTimer() {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        if (!activeModal && !document.getElementById('exited-screen').classList.contains('open')) {
+          openAmbient();
+        }
+      }, 5 * 60 * 1000); // 5 minutes
+    }
+
+    // =========================================================
+    // 11. FULL REMOTE / D-PAD / KEYBOARD / GAMEPAD NAVIGATION
+    // =========================================================
+    function getModalFocusables(modalName) {
+      return Array.from(document.querySelectorAll(`[data-modal-focus="${modalName}"]`));
+    }
+
+    function setModalFocus(idx) {
+      if (!activeModal) return;
+      const items = getModalFocusables(activeModal);
+      if (!items.length) return;
+      items.forEach(el => el.classList.remove('focused'));
+      modalFocusIdx = (idx + items.length) % items.length;
+      const el = items[modalFocusIdx];
+      el.classList.add('focused');
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function handleBackAction() {
+      if (document.getElementById('ambient-overlay').classList.contains('open')) {
+        closeAmbient();
+        return;
+      }
+      if (activeModal === 'exit') {
+        closeExitConfirm();
+      } else if (activeModal === 'settings') {
+        closeSettings();
+      } else if (activeModal === 'karaoke') {
+        closeKaraoke();
+      } else {
+        // From main screen, pressing Back opens Exit Confirmation directly for convenience
+        openExitConfirm();
+      }
+    }
+
+    // Exposed for Android Native Back button
+    window.onAndroidBack = handleBackAction;
+
+    document.addEventListener('keydown', (e) => {
+      resetIdleTimer();
+
+      if (document.getElementById('ambient-overlay').classList.contains('open')) {
+        closeAmbient();
+        return;
+      }
+
+      // Allow normal typing when focused in text inputs
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        if (e.key === 'Escape') {
+          document.activeElement.blur();
+          handleBackAction();
+        } else if (e.key === 'Enter' && document.activeElement.id === 'karaoke-input') {
+          searchKaraokeQuery();
+        }
+        return;
+      }
+
+      // Inside Modals
+      if (activeModal) {
+        if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'BrowserBack') {
+          e.preventDefault();
+          handleBackAction();
+        } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          playSfx('move');
+          setModalFocus(modalFocusIdx + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          playSfx('move');
+          setModalFocus(modalFocusIdx - 1);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const items = getModalFocusables(activeModal);
+          const el = items[modalFocusIdx];
+          if (el) {
+            if (el.tagName === 'INPUT') el.focus();
+            else el.click();
+          }
+        }
+        return;
+      }
+
+      // Main Screen D-Pad
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        playSfx('move');
+        if (focusArea === 'dock') setDockFocus(dockIndex + 1, true);
+        else setTopFocus(topIndex + 1, true);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        playSfx('move');
+        if (focusArea === 'dock') setDockFocus(dockIndex - 1, true);
+        else setTopFocus(topIndex - 1, true);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (focusArea === 'dock') {
+          playSfx('move');
+          setTopFocus(topIndex, true);
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (focusArea === 'top') {
+          playSfx('move');
+          setDockFocus(dockIndex, true);
+        }
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (focusArea === 'dock') {
+          launchCurrentApp();
+        } else {
+          const btn = document.querySelector(`.top-btn[data-top-idx="${topIndex}"]`);
+          if (btn) btn.click();
+        }
+      } else if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'BrowserBack') {
+        e.preventDefault();
+        handleBackAction();
+      }
+    });
+
+    // Gamepad API Support (Bluetooth Controllers)
+    let lastGpMove = 0;
+    function pollGamepad() {
+      const gps = navigator.getGamepads ? navigator.getGamepads() : [];
+      const gp = gps[0];
+      const now = performance.now();
+      if (gp && now - lastGpMove > 220) {
+        const axX = gp.axes[0] || 0;
+        const axY = gp.axes[1] || 0;
+        if (gp.buttons[15]?.pressed || axX > 0.6) {
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+          lastGpMove = now;
+        } else if (gp.buttons[14]?.pressed || axX < -0.6) {
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+          lastGpMove = now;
+        } else if (gp.buttons[12]?.pressed || axY < -0.6) {
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+          lastGpMove = now;
+        } else if (gp.buttons[13]?.pressed || axY > 0.6) {
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+          lastGpMove = now;
+        } else if (gp.buttons[0]?.pressed) {
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+          lastGpMove = now;
+        } else if (gp.buttons[1]?.pressed) {
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+          lastGpMove = now;
+        }
+      }
+      requestAnimationFrame(pollGamepad);
+    }
+
+    // =========================================================
+    // 12. BOOTSTRAP
+    // =========================================================
+    renderSettingsValues();
+    renderDock();
+    updateClockAndLunar();
+    setInterval(updateClockAndLunar, 10000);
+    requestAnimationFrame(animatePS5);
+    requestAnimationFrame(pollGamepad);
+    resetIdleTimer();
+  </script>
+</body>
+</html>

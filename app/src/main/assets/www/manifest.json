@@ -1,0 +1,18 @@
+{
+  "name": "Đạt Lê TV",
+  "short_name": "Đạt Lê TV",
+  "description": "Trung tâm giải trí gia đình cho Samsung DeX",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#060b18",
+  "theme_color": "#060b18",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
