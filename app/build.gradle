@@ -10,13 +10,24 @@ android {
         applicationId "vn.datletv.hub"
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "2.0"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("release.p12")
+            storeType "pkcs12"
+            storePassword System.getenv("KEYSTORE_PASS")
+            keyAlias "datletv"
+            keyPassword System.getenv("KEYSTORE_PASS")
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            signingConfig signingConfigs.release
         }
     }
 
