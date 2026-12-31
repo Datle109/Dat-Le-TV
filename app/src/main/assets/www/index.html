@@ -939,7 +939,41 @@
         align-items: flex-start;
       }
     }
-  </style>
+  
+/* ===== PS5 DEPTH ===== */
+.tv-shell{display:flex;flex-direction:column;perspective:1400px}
+.top-bar{order:0}.dock-section{order:1;margin-top:2vh}
+.center-stage{order:2;flex:1;display:flex;flex-direction:row-reverse;align-items:flex-end;justify-content:space-between;gap:3vw;min-height:0}
+.top-btn{border-radius:999px;backdrop-filter:blur(14px)}
+.dock-grid{display:flex!important;align-items:flex-start;gap:1.4vw;height:clamp(150px,27vh,300px);padding:14px 8px;transform-style:preserve-3d}
+.app-card{flex:0 0 8.6vw;min-width:0;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;transform:translateZ(-60px);opacity:.72;transition:.28s cubic-bezier(.2,.8,.2,1)}
+.app-card .app-icon-box{width:100%!important;height:auto!important;aspect-ratio:1;margin:0;border-radius:22%;box-shadow:0 14px 26px #0009,inset 0 1px 0 #fff6}
+.app-card .app-name,.app-card .app-sub,.card-ok-pill{display:none}
+.app-card.focused{flex-basis:13vw;opacity:1;transform:translateZ(40px) rotateX(5deg)!important}
+.app-card.focused .app-icon-box{outline:3px solid #fff;outline-offset:5px;box-shadow:0 30px 50px #000c,0 0 60px rgba(var(--accent-r),var(--accent-g),var(--accent-b),.8),inset 0 2px 0 #fff8}
+.app-card.focused .app-name{display:block;margin-top:14px;font-size:1.15rem;white-space:nowrap}
+.hero-banner{flex:1;background:none;border:0;box-shadow:none;flex-direction:column;align-items:flex-start;text-align:left;gap:14px;backdrop-filter:none}
+.hero-title{font-size:clamp(1.8rem,4vw,3.6rem);text-shadow:0 6px 24px #000a}
+.hero-ok-badge{border-radius:999px;background:#fff;color:#0a1024;cursor:pointer}
+.clock-card{text-align:right}
+.modal-panel{backdrop-filter:blur(30px);box-shadow:0 40px 90px #000c,inset 0 1px 0 #fff3;border-radius:28px}
+.focusable-item.focused{transform:scale(1.05);outline:3px solid #fff}
+#device-status{font-weight:700;margin-left:auto;margin-right:16px;white-space:nowrap}
+.apps-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;max-height:60vh;overflow:auto;padding:10px}
+.app-item{background:#ffffff14;border:0;border-radius:18px;color:#fff;padding:14px 6px;font:inherit}
+.app-item img{width:56px;height:56px;display:block;margin:0 auto 8px}
+.remote-guide{display:none!important}
+.top-btn{white-space:nowrap}.top-btn span:not(.ico){display:none}.top-btn.focused span:not(.ico){display:inline}
+.brand-badge{white-space:nowrap}
+.dock-section{flex:0 0 auto;margin-bottom:0}
+.dock-grid{height:calc(13vw + 76px)}
+.center-stage{padding:0 8px}
+.clock-card{flex:0 0 auto;width:auto;background:none;border:0;box-shadow:none;backdrop-filter:none;padding:0;margin:0}
+.clock-card .clock-time{font-size:clamp(2.4rem,6vw,5rem)}
+.date-row{flex-direction:column;align-items:flex-end;gap:8px}
+.hero-banner{min-width:0;max-width:52%;padding:0;margin:0}
+.hero-title{font-size:clamp(1.5rem,3vw,2.8rem)}
+</style>
 </head>
 <body>
   <!-- PS5 4-Layer Canvas -->
@@ -961,20 +995,22 @@
         </div>
       </div>
 
-      <div class="top-actions" id="top-actions">
-        <button class="top-btn" id="btn-voice" data-top-idx="0" onclick="toggleVoice()">
+      <div id="device-status"></div>
+<div class="top-actions" id="top-actions">
+<button class="top-btn" data-top-idx="0" onclick="openApps()"><span class="ico">▦</span><span>Ứng dụng</span></button>
+        <button class="top-btn" id="btn-voice" data-top-idx="1" onclick="toggleVoice()">
           <span class="ico">🔊</span><span id="txt-voice">Giọng đọc: Tắt</span>
         </button>
-        <button class="top-btn" id="btn-textsize" data-top-idx="1" onclick="toggleLargeText()">
+        <button class="top-btn" id="btn-textsize" data-top-idx="2" onclick="toggleLargeText()">
           <span class="ico">Aa</span><span id="txt-textsize">Chữ: Tiêu chuẩn</span>
         </button>
-        <button class="top-btn" id="btn-ambient" data-top-idx="2" onclick="openAmbient()">
+        <button class="top-btn" id="btn-ambient" data-top-idx="3" onclick="openAmbient()">
           <span class="ico">🌙</span><span>Màn hình chờ</span>
         </button>
-        <button class="top-btn" id="btn-fullscreen" data-top-idx="3" onclick="toggleFullscreen()">
+        <button class="top-btn" id="btn-fullscreen" data-top-idx="4" onclick="toggleFullscreen()">
           <span class="ico">⛶</span><span>Toàn màn hình</span>
         </button>
-        <button class="top-btn" id="btn-settings" data-top-idx="4" onclick="openSettings()">
+        <button class="top-btn" id="btn-settings" data-top-idx="5" onclick="openSettings()">
           <span class="ico">⚙️</span><span>Cài đặt</span>
         </button>
       </div>
@@ -1013,7 +1049,11 @@
     </section>
   </div>
 
-  <!-- Settings Modal (Includes Exit App Button) -->
+  <div class="modal-backdrop" id="modal-apps"><div class="modal-panel">
+<div class="modal-header"><div class="modal-title">▦ Ứng dụng trên máy</div>
+<button class="btn-red-back focusable-item" data-modal-focus="apps" onclick="closeApps()">⬅ Quay lại</button></div>
+<div class="apps-grid" id="apps-grid"></div></div></div>
+<!-- Settings Modal (Includes Exit App Button) -->
   <div class="modal-backdrop" id="modal-settings">
     <div class="modal-panel">
       <div class="modal-header">
@@ -1069,7 +1109,8 @@
       <div class="pkg-section-title">📱 Mã gói ứng dụng Android trên S22 Ultra (có thể sửa nếu bạn dùng bản khác)</div>
       <div class="pkg-list" id="pkg-list"></div>
 
-      <!-- EXIT APP ZONE -->
+      <button class="btn-reset focusable-item" data-modal-focus="settings" onclick="window.DatLeTVBridge?.openHomeSettings?.()">🏠 Chọn màn hình chính (Đạt Lê TV / One UI)</button>
+<!-- EXIT APP ZONE -->
       <div class="danger-zone">
         <div>
           <div class="setting-label" style="color:#fecaca; font-size:1.2rem;">🚪 Thoát khỏi Đạt Lê TV</div>
@@ -1285,6 +1326,7 @@
     let topIndex = 0;
     let activeModal = null; // null | 'settings' | 'exit' | 'karaoke'
     let modalFocusIdx = 0;
+    let exitReturnModal = null;
     let idleTimer = null;
 
     // =========================================================
@@ -1473,6 +1515,7 @@
     });
 
     function animatePS5(ts) {
+      if (document.hidden || document.getElementById('ambient-overlay').classList.contains('open')) { requestAnimationFrame(animatePS5); return; }
       const speedMult = state.bgIntensity === 0 ? 0.35 : state.bgIntensity === 2 ? 1.55 : 1.0;
       const t = ts * 0.00032 * speedMult;
 
@@ -1601,7 +1644,9 @@
     }
 
     function speakVi(text) {
-      if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+      if (!state.voiceEnabled) return;
+      if (window.DatLeTVBridge?.speak) { window.DatLeTVBridge.speak(text); return; }
+      if (!('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
         const utt = new SpeechSynthesisUtterance(text);
@@ -1739,6 +1784,7 @@
       playSfx('back');
       activeModal = null;
       document.getElementById('modal-karaoke').classList.remove('open');
+      document.activeElement?.blur();
       applyVisualFocus(false);
     }
 
@@ -1747,7 +1793,7 @@
       const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
       if (isNativeAPK()) {
         try {
-          window.DatLeTVBridge.openKaraokeQuery(query);
+          window.DatLeTVBridge.openKaraokeQuery(query, getApps()[0].packages);
           showToast(`🎤 Đang mở Karaoke: ${query}`);
           return;
         } catch (e) {}
@@ -1768,6 +1814,11 @@
 
     function startKaraokeVoice() {
       playSfx('ok');
+      if (window.DatLeTVBridge?.startVoice) {
+        const b = document.getElementById('btn-voice-search');
+        b.classList.add('listening'); b.textContent = '🎙️ Đang nghe...';
+        window.DatLeTVBridge.startVoice(); return;
+      }
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
         showToast('Trình duyệt chưa hỗ trợ mic trực tiếp, hãy bấm nút Mic trên Remote!');
@@ -1815,10 +1866,12 @@
       playSfx('back');
       activeModal = null;
       document.getElementById('modal-settings').classList.remove('open');
+      document.activeElement?.blur();
       applyVisualFocus(false);
     }
 
     function openExitConfirm() {
+      exitReturnModal = activeModal; // null nếu mở từ Home
       playSfx('ok');
       activeModal = 'exit';
       document.getElementById('modal-exit-confirm').classList.add('open');
@@ -1830,8 +1883,9 @@
     function closeExitConfirm() {
       playSfx('back');
       document.getElementById('modal-exit-confirm').classList.remove('open');
-      activeModal = 'settings';
-      setModalFocus(0);
+      activeModal = exitReturnModal;
+      if (activeModal) setModalFocus(0);
+      else applyVisualFocus(false);
     }
 
     function executeExitApp() {
@@ -2022,7 +2076,9 @@
         closeAmbient();
         return;
       }
-      if (activeModal === 'exit') {
+      if (activeModal === 'apps') {
+        closeApps();
+      } else if (activeModal === 'exit') {
         closeExitConfirm();
       } else if (activeModal === 'settings') {
         closeSettings();
@@ -2033,6 +2089,47 @@
         openExitConfirm();
       }
     }
+
+
+    // ===== Bản 2.0: ứng dụng, trạng thái máy, giọng nói =====
+    function openApps() {
+      playSfx('ok');
+      let list = [];
+      try { list = JSON.parse(window.DatLeTVBridge.listApps()); } catch (e) {}
+      const grid = document.getElementById('apps-grid');
+      grid.textContent = list.length ? '' : 'Chỉ xem được danh sách trong app Android.';
+      list.forEach(a => {
+        const b = document.createElement('button');
+        b.className = 'app-item focusable-item';
+        b.dataset.modalFocus = 'apps';
+        const img = new Image(); img.src = a.icon; img.alt = '';
+        b.append(img, a.name);
+        b.onclick = () => window.DatLeTVBridge.launchApp(a.pkg, '');
+        grid.append(b);
+      });
+      activeModal = 'apps';
+      document.getElementById('modal-apps').classList.add('open');
+      setModalFocus(list.length ? 1 : 0);
+    }
+    function closeApps() {
+      playSfx('back'); activeModal = null;
+      document.getElementById('modal-apps').classList.remove('open');
+      applyVisualFocus(false);
+    }
+    function updateStatus() {
+      try {
+        const d = JSON.parse(window.DatLeTVBridge.getStatus());
+        document.getElementById('device-status').textContent = `${d.net}  •  ${d.charging ? '⚡' : '🔋'}${d.battery}%`;
+      } catch (e) {}
+    }
+    window.onVoiceResult = (text) => {
+      const btn = document.getElementById('btn-voice-search');
+      btn.classList.remove('listening'); btn.textContent = '🎙️ Nói tên bài';
+      if (!text) { showToast('Chưa nghe rõ, bạn thử lại nhé!'); return; }
+      document.getElementById('karaoke-input').value = text;
+      openKaraokeTopic(/karaoke/i.test(text) ? text : `karaoke ${text}`);
+    };
+    updateStatus(); setInterval(updateStatus, 30000);
 
     // Exposed for Android Native Back button
     window.onAndroidBack = handleBackAction;
@@ -2052,6 +2149,10 @@
           handleBackAction();
         } else if (e.key === 'Enter' && document.activeElement.id === 'karaoke-input') {
           searchKaraokeQuery();
+        } else if (activeModal && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+          e.preventDefault();
+          document.activeElement.blur();
+          setModalFocus(modalFocusIdx + (e.key === 'ArrowDown' ? 1 : -1));
         }
         return;
       }
@@ -2064,11 +2165,11 @@
         } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
           e.preventDefault();
           playSfx('move');
-          setModalFocus(modalFocusIdx + 1);
+          setModalFocus(modalFocusIdx + (activeModal === 'apps' && e.key === 'ArrowDown' ? 6 : 1));
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
           e.preventDefault();
           playSfx('move');
-          setModalFocus(modalFocusIdx - 1);
+          setModalFocus(modalFocusIdx - (activeModal === 'apps' && e.key === 'ArrowUp' ? 6 : 1));
         } else if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           const items = getModalFocusables(activeModal);
